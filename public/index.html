@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>虚拟海洋清理</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <div class="score-board">
+                <div class="stat">
+                    <span class="label">得分</span>
+                    <span id="score" class="value">0</span>
+                </div>
+                <div class="stat">
+                    <span class="label">关卡</span>
+                    <span id="level" class="value">1</span>
+                </div>
+                <div class="stat">
+                    <span class="label">目标</span>
+                    <span id="target" class="value">100</span>
+                </div>
+                <div class="stat">
+                    <span class="label">生命</span>
+                    <span id="lives" class="value">3</span>
+                </div>
+                <div class="stat" id="comboStat" style="display:none">
+                    <span class="label">连击</span>
+                    <span id="combo" class="value">0</span>
+                </div>
+                <div class="stat" id="powerupStat" style="display:none">
+                    <span class="label" id="powerupLabel">道具</span>
+                    <span id="powerupTimer" class="value">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        
+        <div class="game-ui">
+            <div id="startScreen" class="overlay active">
+                <h1>🌊 虚拟海洋清理 🌊</h1>
+                <p>保护海洋，收集垃圾，避开海洋生物！</p>
+                <div class="controls-info">
+                    <p><strong>操作说明：</strong></p>
+                    <p>⬅️ ➡️ 或 A/D 键移动</p>
+                    <p>空格键 开始/暂停</p>
+                </div>
+                <div class="input-group">
+                    <label for="playerName">输入你的名字：</label>
+                    <input type="text" id="playerName" placeholder="潜水员" maxlength="20">
+                </div>
+                <div class="button-group">
+                    <button id="startBtn" class="game-btn">开始游戏</button>
+                    <button id="editorBtn" class="game-btn secondary">关卡编辑器</button>
+                    <button id="knowledgeBtn" class="game-btn secondary">海洋知识</button>
+                </div>
+                <div class="daily-challenge" id="dailyChallengeBox">
+                    <h3>🌱 每日环保挑战 🌱</h3>
+                    <p id="dailyChallengeText">加载中...</p>
+                    <p id="dailyChallengeProgress" style="display:none"></p>
+                </div>
+            </div>
+            
+            <div id="gameOverScreen" class="overlay">
+                <h1>游戏结束</h1>
+                <p id="finalScore">得分：0</p>
+                <p id="finalLevel">关卡：1</p>
+                <div id="challengeReward" style="display:none"></div>
+                <div class="button-group">
+                    <button id="restartBtn" class="game-btn">重新开始</button>
+                    <button id="backToMenuBtn" class="game-btn secondary">返回菜单</button>
+                </div>
+            </div>
+            
+            <div id="levelCompleteScreen" class="overlay">
+                <h1>🎉 关卡通过！ 🎉</h1>
+                <p id="levelScore">得分：0</p>
+                <div id="levelKnowledge" class="knowledge-tip" style="display:none"></div>
+                <div class="button-group">
+                    <button id="nextLevelBtn" class="game-btn">下一关</button>
+                    <button id="backToMenuBtn2" class="game-btn secondary">返回菜单</button>
+                </div>
+            </div>
+            
+            <div id="pauseScreen" class="overlay">
+                <h1>游戏暂停</h1>
+                <div class="button-group">
+                    <button id="resumeBtn" class="game-btn">继续游戏</button>
+                    <button id="quitBtn" class="game-btn secondary">退出游戏</button>
+                </div>
+            </div>
+            
+            <div id="editorScreen" class="overlay">
+                <h1>🎮 关卡编辑器 🎮</h1>
+                <div class="editor-container">
+                    <div class="editor-sidebar">
+                        <h3>关卡设置</h3>
+                        <div class="editor-section">
+                            <label>关卡号：</label>
+                            <input type="number" id="editorLevel" min="1" max="20" value="1">
+                        </div>
+                        <div class="editor-section">
+                            <label>目标分数：</label>
+                            <input type="number" id="editorTarget" min="50" value="100">
+                        </div>
+                        <div class="editor-section">
+                            <label>生命值：</label>
+                            <input type="number" id="editorLives" min="1" max="10" value="3">
+                        </div>
+                        <h3>垃圾类型</h3>
+                        <div class="editor-items" id="editorGarbageList"></div>
+                        <h3>生物类型</h3>
+                        <div class="editor-items" id="editorCreatureList"></div>
+                        <h3>道具设置</h3>
+                        <div class="editor-items" id="editorPowerupList"></div>
+                    </div>
+                    <div class="editor-preview">
+                        <h3>关卡预览</h3>
+                        <canvas id="editorCanvas" width="400" height="300"></canvas>
+                        <div class="editor-stats">
+                            <p id="editorStats"></p>
+                        </div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button id="loadLevelBtn" class="game-btn secondary">读取关卡</button>
+                    <button id="saveLevelBtn" class="game-btn">保存关卡</button>
+                    <button id="testLevelBtn" class="game-btn">测试关卡</button>
+                    <button id="closeEditorBtn" class="game-btn secondary">关闭</button>
+                </div>
+            </div>
+            
+            <div id="knowledgeScreen" class="overlay">
+                <h1>🐠 海洋知识科普 🐠</h1>
+                <div class="knowledge-container">
+                    <div class="knowledge-sidebar">
+                        <div class="knowledge-category" data-category="garbage">🗑️ 海洋垃圾</div>
+                        <div class="knowledge-category" data-category="creatures">🐟 海洋生物</div>
+                        <div class="knowledge-category" data-category="protection">🌱 海洋保护</div>
+                        <div class="knowledge-category" data-category="facts">📊 环保数据</div>
+                    </div>
+                    <div class="knowledge-content" id="knowledgeContent">
+                        <h2>选择左侧分类查看相关知识</h2>
+                    </div>
+                </div>
+                <button id="closeKnowledgeBtn" class="game-btn">关闭</button>
+            </div>
+        </div>
+        
+        <div class="leaderboard">
+            <h2>🏆 排行榜 🏆</h2>
+            <div class="leaderboard-tabs">
+                <button class="tab-btn active" data-tab="all">全部</button>
+                <button class="tab-btn" data-tab="today">今日</button>
+                <button class="tab-btn" data-tab="week">本周</button>
+            </div>
+            <ul id="leaderboardList">
+                <li>加载中...</li>
+            </ul>
+        </div>
+        
+        <div class="powerup-bar" id="powerupBar" style="display:none">
+            <div class="powerup-item" id="speedNetPowerup">
+                <span class="powerup-icon">🌐</span>
+                <span class="powerup-name">网兜加速</span>
+                <span class="powerup-timer" id="speedNetTimer">0s</span>
+            </div>
+        </div>
+    </div>
+    
+    <script src="game.js"></script>
+</body>
+</html>
